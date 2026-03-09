@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fuliza Limit Increase</title>
+    <style>
+        :root {
+            --hacker-green: #00ff41;
+            --ios-blur: rgba(255, 255, 255, 0.1);
+            --bg-dark: #0a0a0a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Courier New", monospace;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image: 
+                linear-gradient(rgba(0, 255, 65, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 65, 0.05) 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* iOS Glassmorphism Container */
+        .app-container {
+            width: 90%;
+            max-width: 400px;
+            background: var(--ios-blur);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 255, 65, 0.3);
+            border-radius: 30px;
+            padding: 30px;
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.2);
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            text-align: center;
+            margin-bottom: 25px;
+            color: var(--hacker-green);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px var(--hacker-green);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.8rem;
+            margin-bottom: 8px;
+            color: #aaa;
+            padding-left: 5px;
+        }
+
+        /* iOS Style Inputs with Hacker Glow */
+        input, select {
+            width: 100%;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: var(--hacker-green);
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--hacker-green);
+            box-shadow: 0 0 10px rgba(0, 255, 65, 0.3);
+        }
+
+        /* Submit Button */
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            background: var(--hacker-green);
+            border: none;
+            border-radius: 15px;
+            color: black;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+
+        .submit-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Modal / Success Overlay */
+        #overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .success-content {
+            background: #1a1a1a;
+            padding: 40px 20px;
+            border-radius: 20px;
+            border: 1px solid var(--hacker-green);
+        }
+
+        .success-content h2 {
+            color: var(--hacker-green);
+            margin-bottom: 15px;
+        }
+
+        .loader {
+            border: 3px solid #333;
+            border-top: 3px solid var(--hacker-green);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <h1>Limit Increase</h1>
+        
+        <div class="form-group">
+            <label>PHONE NUMBER</label>
+            <input type="text" value="254" id="phone" maxlength="12">
+        </div>
+
+        <div class="form-group">
+            <label>ID NUMBER</label>
+            <input type="number" id="idno" placeholder="Enter ID Number">
+        </div>
+
+        <div class="form-group">
+            <label>REQUESTED AMOUNT (KES)</label>
+            <select id="amount">
+                <option value="2000">2,000</option>
+                <option value="5000">5,000</option>
+                <option value="10000">10,000</option>
+                <option value="15000">15,000</option>
+                <option value="20000">20,000</option>
+            </select>
+        </div>
+
+        <button class="submit-btn" onclick="submitRequest()">SUBMIT REQUEST</button>
+    </div>
+
+    <div id="overlay">
+        <div class="success-content">
+            <div id="processing">
+                <div class="loader"></div>
+                <p>Bypassing encryption...</p>
+            </div>
+            <div id="final-msg" style="display:none;">
+                <h2>REQUEST RECEIVED</h2>
+                <p>Wait for 72 hours. We will increase your limit.</p>
+                <p style="margin-top: 15px; font-size: 0.9rem; color: #888;">Thank you for trusting us.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function submitRequest() {
+            const phone = document.getElementById('phone').value;
+            const idno = document.getElementById('idno').value;
+
+            if(idno.length < 6) {
+                alert("Please enter a valid ID number.");
+                return;
+            }
+
+            // Show hacker processing overlay
+            document.getElementById('overlay').style.display = 'flex';
+            
+            // Simulate "Hacker" processing
+            setTimeout(() => {
+                document.getElementById('processing').style.display = 'none';
+                document.getElementById('final-msg').style.display = 'block';
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
