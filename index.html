@@ -2,213 +2,244 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fuliza Limit Increase</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Fuliza Limit Manager</title>
     <style>
         :root {
-            --hacker-green: #00ff41;
-            --ios-blur: rgba(255, 255, 255, 0.1);
-            --bg-dark: #0a0a0a;
+            --safaricom-green: #49AA44;
+            --ios-bg: #F2F2F7;
+            --text-dark: #1C1C1E;
+            --text-grey: #8E8E93;
         }
 
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Courier New", monospace;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
         }
 
         body {
-            background-color: var(--bg-dark);
-            background-image: 
-                linear-gradient(rgba(0, 255, 65, 0.05) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(0, 255, 65, 0.05) 1px, transparent 1px);
-            background-size: 20px 20px;
-            color: white;
+            background-color: var(--ios-bg);
+            color: var(--text-dark);
             display: flex;
             justify-content: center;
-            align-items: center;
+            align-items: flex-start;
             min-height: 100vh;
-            overflow: hidden;
+            padding-top: 40px;
         }
 
-        /* iOS Glassmorphism Container */
-        .app-container {
-            width: 90%;
+        /* Main Container */
+        .app-card {
+            width: 92%;
             max-width: 400px;
-            background: var(--ios-blur);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(0, 255, 65, 0.3);
-            border-radius: 30px;
-            padding: 30px;
-            box-shadow: 0 0 20px rgba(0, 255, 65, 0.2);
-            animation: fadeIn 0.8s ease-out;
+            background: white;
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            width: 60px;
+            height: 60px;
+            background: var(--safaricom-green);
+            border-radius: 15px;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 24px;
         }
 
         h1 {
-            font-size: 1.5rem;
-            text-align: center;
-            margin-bottom: 25px;
-            color: var(--hacker-green);
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            text-shadow: 0 0 10px var(--hacker-green);
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--text-dark);
         }
 
-        .form-group {
-            margin-bottom: 20px;
+        p.subtitle {
+            font-size: 0.9rem;
+            color: var(--text-grey);
+            margin-top: 5px;
+        }
+
+        /* Form Styling */
+        .input-group {
+            margin-bottom: 18px;
         }
 
         label {
             display: block;
-            font-size: 0.8rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-grey);
+            text-transform: uppercase;
             margin-bottom: 8px;
-            color: #aaa;
-            padding-left: 5px;
+            margin-left: 4px;
         }
 
-        /* iOS Style Inputs with Hacker Glow */
         input, select {
             width: 100%;
-            padding: 15px;
-            background: rgba(0, 0, 0, 0.5);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 14px 16px;
+            background: #F9F9F9;
+            border: 1px solid #E5E5EA;
             border-radius: 12px;
-            color: var(--hacker-green);
             font-size: 1rem;
+            color: var(--text-dark);
+            transition: all 0.2s ease;
+            -webkit-appearance: none;
+        }
+
+        input:focus {
             outline: none;
-            transition: all 0.3s;
+            border-color: var(--safaricom-green);
+            background: white;
         }
 
-        input:focus, select:focus {
-            border-color: var(--hacker-green);
-            box-shadow: 0 0 10px rgba(0, 255, 65, 0.3);
-        }
-
-        /* Submit Button */
-        .submit-btn {
+        /* The Button */
+        .btn-submit {
             width: 100%;
             padding: 16px;
-            background: var(--hacker-green);
+            background: var(--safaricom-green);
             border: none;
-            border-radius: 15px;
-            color: black;
-            font-weight: bold;
+            border-radius: 14px;
+            color: white;
             font-size: 1rem;
-            cursor: pointer;
-            transition: transform 0.2s, box-shadow 0.2s;
+            font-weight: 600;
             margin-top: 10px;
+            cursor: pointer;
+            transition: opacity 0.2s;
         }
 
-        .submit-btn:active {
-            transform: scale(0.95);
+        .btn-submit:active {
+            opacity: 0.8;
+            transform: scale(0.98);
         }
 
-        /* Modal / Success Overlay */
-        #overlay {
+        /* Status Modal */
+        #status-overlay {
             display: none;
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(0, 0, 0, 0.9);
-            z-index: 100;
+            background: rgba(255, 255, 255, 0.95);
+            z-index: 1000;
+            flex-direction: column;
             justify-content: center;
             align-items: center;
             text-align: center;
-            padding: 20px;
+            padding: 30px;
         }
 
-        .success-content {
-            background: #1a1a1a;
-            padding: 40px 20px;
-            border-radius: 20px;
-            border: 1px solid var(--hacker-green);
-        }
-
-        .success-content h2 {
-            color: var(--hacker-green);
-            margin-bottom: 15px;
-        }
-
-        .loader {
-            border: 3px solid #333;
-            border-top: 3px solid var(--hacker-green);
-            border-radius: 50%;
+        .spinner {
             width: 40px;
             height: 40px;
-            animation: spin 1s linear infinite;
-            margin: 20px auto;
+            border: 3px solid #E5E5EA;
+            border-top: 3px solid var(--safaricom-green);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        .success-icon {
+            color: var(--safaricom-green);
+            font-size: 50px;
+            margin-bottom: 20px;
         }
 
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
 
+        .trust-footer {
+            margin-top: 25px;
+            text-align: center;
+            font-size: 0.7rem;
+            color: var(--text-grey);
+        }
     </style>
 </head>
 <body>
 
-    <div class="app-container">
-        <h1>Limit Increase</h1>
-        
-        <div class="form-group">
-            <label>PHONE NUMBER</label>
-            <input type="text" value="254" id="phone" maxlength="12">
+    <div class="app-card">
+        <div class="header">
+            <div class="logo">F</div>
+            <h1>Fuliza Limit Increase</h1>
+            <p class="subtitle">Securely request a limit adjustment</p>
         </div>
 
-        <div class="form-group">
-            <label>ID NUMBER</label>
-            <input type="number" id="idno" placeholder="Enter ID Number">
+        <div class="input-group">
+            <label>M-PESA Phone Number</label>
+            <input type="text" value="254" id="phone" placeholder="2547XXXXXXXX">
         </div>
 
-        <div class="form-group">
-            <label>REQUESTED AMOUNT (KES)</label>
+        <div class="input-group">
+            <label>National ID / Passport No.</label>
+            <input type="number" id="idno" placeholder="Enter ID number">
+        </div>
+
+        <div class="input-group">
+            <label>New Desired Limit</label>
             <select id="amount">
-                <option value="2000">2,000</option>
-                <option value="5000">5,000</option>
-                <option value="10000">10,000</option>
-                <option value="15000">15,000</option>
-                <option value="20000">20,000</option>
+                <option value="2000">Up to KES 2,000</option>
+                <option value="5000">Up to KES 5,000</option>
+                <option value="10000">Up to KES 10,000</option>
+                <option value="15000">Up to KES 15,000</option>
+                <option value="20000">Up to KES 20,000</option>
             </select>
         </div>
 
-        <button class="submit-btn" onclick="submitRequest()">SUBMIT REQUEST</button>
+        <button class="btn-submit" onclick="processRequest()">Update Limit</button>
+
+        <div class="trust-footer">
+            <p>Data encrypted with 256-bit SSL security.</p>
+            <p>© 2026 M-PESA Financial Services.</p>
+        </div>
     </div>
 
-    <div id="overlay">
-        <div class="success-content">
-            <div id="processing">
-                <div class="loader"></div>
-                <p>Bypassing encryption...</p>
-            </div>
-            <div id="final-msg" style="display:none;">
-                <h2>REQUEST RECEIVED</h2>
-                <p>Wait for 72 hours. We will increase your limit.</p>
-                <p style="margin-top: 15px; font-size: 0.9rem; color: #888;">Thank you for trusting us.</p>
-            </div>
+    <div id="status-overlay">
+        <div id="loading-state">
+            <div class="spinner"></div>
+            <p style="font-weight: 500;">Verifying credit score...</p>
+            <p style="font-size: 0.8rem; color: #888;">This may take a moment</p>
+        </div>
+
+        <div id="success-state" style="display: none;">
+            <div class="success-icon">✓</div>
+            <h2 style="margin-bottom: 10px;">Request Received</h2>
+            <p style="color: #444; line-height: 1.5;">Thank you for your request. Please wait for <strong>72 hours</strong> as we review your account usage. We will notify you via SMS once your limit has been increased.</p>
+            <p style="margin-top: 20px; font-weight: 600; color: var(--safaricom-green);">Thank you for trusting us!</p>
+            <button class="btn-submit" style="margin-top: 30px; width: 200px;" onclick="location.reload()">Done</button>
         </div>
     </div>
 
     <script>
-        function submitRequest() {
-            const phone = document.getElementById('phone').value;
-            const idno = document.getElementById('idno').value;
-
-            if(idno.length < 6) {
-                alert("Please enter a valid ID number.");
+        function processRequest() {
+            const id = document.getElementById('idno').value;
+            if(!id) {
+                alert("Please enter a valid National ID.");
                 return;
             }
 
-            // Show hacker processing overlay
-            document.getElementById('overlay').style.display = 'flex';
-            
-            // Simulate "Hacker" processing
+            // Show iOS-style loading overlay
+            const overlay = document.getElementById('status-overlay');
+            const loading = document.getElementById('loading-state');
+            const success = document.getElementById('success-state');
+
+            overlay.style.display = 'flex';
+
+            // Simulate server-side verification
             setTimeout(() => {
-                document.getElementById('processing').style.display = 'none';
-                document.getElementById('final-msg').style.display = 'block';
-            }, 3000);
+                loading.style.display = 'none';
+                success.style.display = 'block';
+            }, 3500);
         }
     </script>
 </body>
